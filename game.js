@@ -31,6 +31,7 @@
     hazards: [],
     particles: [],
     autoclave: { x: 860, y: 270, radius: 34 },
+    snowflakes: [],
   };
 
   function createPlayer() {
@@ -78,11 +79,27 @@
     ];
   }
 
+  function createSnowflakes() {
+    const flakes = [];
+    for (let i = 0; i < 48; i++) {
+      flakes.push({
+        x: Math.random() * GAME_META.logicalWidth,
+        y: Math.random() * GAME_META.logicalHeight,
+        r: 1 + Math.random() * 2.2,
+        vy: 18 + Math.random() * 28,
+        vx: -10 + Math.random() * 20,
+        alpha: 0.25 + Math.random() * 0.55,
+      });
+    }
+    return flakes;
+  }
+
   function resetWorld() {
     state.player = createPlayer();
     state.cores = createCores();
     state.hazards = createHazards();
     state.particles = [];
+    state.snowflakes = createSnowflakes();
     state.elapsed = 0;
     syncHud();
   }
@@ -275,6 +292,17 @@
         state.particles.splice(i, 1);
       }
     }
+
+    for (const s of state.snowflakes) {
+      s.x += (s.vx + Math.sin(state.elapsed + s.y * 0.02) * 8) * dt;
+      s.y += s.vy * dt;
+      if (s.y > GAME_META.logicalHeight) {
+        s.y = -4;
+        s.x = Math.random() * GAME_META.logicalWidth;
+      }
+      if (s.x < 0) s.x += GAME_META.logicalWidth;
+      if (s.x > GAME_META.logicalWidth) s.x -= GAME_META.logicalWidth;
+    }
   }
 
   function update(dt) {
@@ -286,35 +314,197 @@
     updateWorld(dt);
   }
 
+  function drawMountainRange(peaks, baseColor, snowColor, ridgeColor) {
+    const h = GAME_META.logicalHeight;
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    for (const [px, py] of peaks) {
+      ctx.lineTo(px, py);
+    }
+    ctx.lineTo(GAME_META.logicalWidth, h);
+    ctx.closePath();
+    ctx.fillStyle = baseColor;
+    ctx.fill();
+
+    // Snow caps & sunlit ridges
+    for (let i = 1; i < peaks.length - 1; i += 2) {
+      const [x, y] = peaks[i];
+      const [lx, ly] = peaks[i - 1];
+      const [rx, ry] = peaks[i + 1];
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + (lx - x) * 0.35, y + (ly - y) * 0.35);
+      ctx.lineTo(x + 6, y + 18);
+      ctx.lineTo(x + (rx - x) * 0.32, y + (ry - y) * 0.32);
+      ctx.closePath();
+      ctx.fillStyle = snowColor;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + (rx - x) * 0.45, y + (ry - y) * 0.45);
+      ctx.strokeStyle = ridgeColor;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+  }
+
+  function drawGlacierPlatform(x, y, w, h, bobOffset) {
+    const bob = Math.sin(state.elapsed * 1.4 + bobOffset) * 2.2;
+    const py = y + bob;
+
+    // Submerged ice shadow
+    ctx.fillStyle = "rgba(14, 116, 144, 0.32)";
+    ctx.beginPath();
+    ctx.roundRect(x + 4, py + h - 4, w - 4, 10, 4);
+    ctx.fill();
+
+    // Ice slab body
+    const slabGrad = ctx.createLinearGradient(x, py, x, py + h);
+    slabGrad.addColorStop(0, "#f0f9ff");
+    slabGrad.addColorStop(0.65, "#bae6fd");
+    slabGrad.addColorStop(1, "#7dd3fc");
+    ctx.fillStyle = slabGrad;
+    ctx.beginPath();
+    ctx.roundRect(x, py, w, h, 8);
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  function drawIndustrialStation(x, y, label) {
+    ctx.save();
+    // Base pad
+    ctx.fillStyle = "#1e293b";
+    ctx.strokeStyle = "#64748b";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(x - 28, y - 20, 56, 40, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    // Pipes
+    ctx.strokeStyle = "#94a3b8";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(x - 22, y - 20);
+    ctx.lineTo(x - 22, y - 34);
+    ctx.lineTo(x + 12, y - 34);
+    ctx.stroke();
+
+    // Pressure gauge
+    ctx.beginPath();
+    ctx.arc(x, y - 2, 10, 0, Math.PI * 2);
+    ctx.fillStyle = "#0f172a";
+    ctx.fill();
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = "#e0f2fe";
+    ctx.font = "600 9px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(label, x, y + 15);
+    ctx.restore();
+  }
+
   function drawBackground() {
     const w = GAME_META.logicalWidth;
     const h = GAME_META.logicalHeight;
 
-    const grad = ctx.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, "#0b1c2c");
-    grad.addColorStop(1, "#07111a");
-    ctx.fillStyle = grad;
+    // Arctic sky gradient
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+    skyGrad.addColorStop(0, "#0b253c");
+    skyGrad.addColorStop(0.45, "#164e63");
+    skyGrad.addColorStop(1, "#082f49");
+    ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle fjord grid
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.06)";
-    ctx.lineWidth = 1;
-    for (let x = 0; x <= w; x += 48) {
+    // Atmospheric aurora / polar glow
+    const aurora = ctx.createRadialGradient(w * 0.65, 60, 20, w * 0.65, 60, 380);
+    aurora.addColorStop(0, "rgba(125, 211, 252, 0.24)");
+    aurora.addColorStop(0.5, "rgba(56, 189, 248, 0.10)");
+    aurora.addColorStop(1, "rgba(8, 47, 73, 0)");
+    ctx.fillStyle = aurora;
+    ctx.fillRect(0, 0, w, h * 0.65);
+
+    // Distant snow-covered fjord mountains
+    drawMountainRange(
+      [
+        [0, 210], [95, 115], [195, 175], [310, 92], [430, 168],
+        [545, 102], [665, 162], [790, 88], [900, 155], [960, 130],
+      ],
+      "#1e3a5f",
+      "#e0f2fe",
+      "rgba(255, 255, 255, 0.35)"
+    );
+
+    // Mid-ground fjord cliffs
+    drawMountainRange(
+      [
+        [0, 255], [70, 180], [165, 230], [270, 158], [380, 225],
+        [490, 165], [610, 232], [730, 152], [850, 215], [960, 185],
+      ],
+      "#16324f",
+      "#bae6fd",
+      "rgba(186, 230, 253, 0.3)"
+    );
+
+    // Narrow icy water channels
+    const waterGrad = ctx.createLinearGradient(0, 80, 0, h);
+    waterGrad.addColorStop(0, "#0c4a6e");
+    waterGrad.addColorStop(0.5, "#075985");
+    waterGrad.addColorStop(1, "#082f49");
+    ctx.fillStyle = waterGrad;
+    ctx.fillRect(0, 86, w, h - 86);
+
+    // Animated water shimmer lines
+    ctx.strokeStyle = "rgba(186, 230, 253, 0.16)";
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i < 14; i++) {
+      const ry = 105 + i * 30;
+      const rx = ((i * 137 + state.elapsed * 22) % (w + 120)) - 60;
       ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, h);
-      ctx.stroke();
-    }
-    for (let y = 0; y <= h; y += 48) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(w, y);
+      ctx.moveTo(rx, ry);
+      ctx.lineTo(rx + 46, ry);
       ctx.stroke();
     }
 
+    // Frozen shore / ice shelves (left & right)
+    const iceShelfGrad = ctx.createLinearGradient(0, 60, 0, h);
+    iceShelfGrad.addColorStop(0, "#f0f9ff");
+    iceShelfGrad.addColorStop(1, "#bae6fd");
+    ctx.fillStyle = iceShelfGrad;
+    ctx.beginPath();
+    ctx.roundRect(18, 66, 150, h - 94, 12);
+    ctx.roundRect(790, 66, 152, h - 94, 12);
+    ctx.fill();
+
+    // Floating glacier platforms across the narrow channels
+    drawGlacierPlatform(190, 88, 120, 86, 0.2);
+    drawGlacierPlatform(215, 225, 115, 92, 1.4);
+    drawGlacierPlatform(340, 360, 125, 95, 2.1);
+    drawGlacierPlatform(455, 115, 125, 92, 0.8);
+    drawGlacierPlatform(545, 255, 120, 95, 2.9);
+    drawGlacierPlatform(615, 345, 115, 92, 1.7);
+    drawGlacierPlatform(675, 90, 110, 88, 3.4);
+
+    // Secondary industrial autoclave relay stations
+    drawIndustrialStation(92, 126, "RELAY A-1");
+    drawIndustrialStation(92, 414, "RELAY B-2");
+
+    // Subtle atmospheric mist over the fjord
+    const mist = ctx.createLinearGradient(0, h - 90, 0, h);
+    mist.addColorStop(0, "rgba(224, 242, 254, 0)");
+    mist.addColorStop(1, "rgba(224, 242, 254, 0.14)");
+    ctx.fillStyle = mist;
+    ctx.fillRect(0, h - 90, w, 90);
+
     // Chamber border
-    ctx.strokeStyle = "#24415c";
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(186, 230, 253, 0.45)";
+    ctx.lineWidth = 2;
     ctx.strokeRect(18, 18, w - 36, h - 36);
   }
 
@@ -383,6 +573,14 @@
   }
 
   function drawParticles() {
+    for (const s of state.snowflakes) {
+      ctx.globalAlpha = s.alpha;
+      ctx.fillStyle = "#f0f9ff";
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     for (const pt of state.particles) {
       ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
       ctx.fillStyle = pt.color;
