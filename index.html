@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fjord Autoclave — G1491</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="game-shell">
+    <header class="hud-bar" aria-label="Game Status">
+      <div class="brand">
+        <span class="game-title">FJORD AUTOCLAVE</span>
+        <span class="game-id">ID: G1491</span>
+      </div>
+      <div class="hud-stats">
+        <span id="hud-cores">Cores: 0/5</span>
+        <span id="hud-integrity">Integrity: 100%</span>
+        <span id="hud-state">READY</span>
+      </div>
+    </header>
+
+    <div class="canvas-stage" id="canvas-stage">
+      <canvas id="game-canvas" aria-label="Fjord Autoclave 2D Adventure Canvas"></canvas>
+    </div>
+
+    <footer class="controls-bar">
+      <span>Move: <kbd>WASD</kbd> / <kbd>Arrows</kbd></span>
+      <span>Dash: <kbd>Space</kbd></span>
+      <span>Restart: <kbd>R</kbd></span>
+    </footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>

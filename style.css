@@ -1,0 +1,111 @@
+:root {
+  --bg-deep: #07111a;
+  --bg-panel: #0f2030;
+  --border-slate: #24415c;
+  --text-main: #e2eef7;
+  --text-muted: #8aa4ba;
+  --accent-ice: #38bdf8;
+  --accent-amber: #f59e0b;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 20%, #102a40 0%, var(--bg-deep) 75%);
+  color: var(--text-main);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow: hidden;
+}
+
+.game-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+  gap: 10px;
+}
+
+.hud-bar,
+.controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: rgba(15, 32, 48, 0.88);
+  border: 1px solid var(--border-slate);
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.game-title {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent-ice);
+}
+
+.game-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: var(--accent-ice);
+}
+
+.hud-stats {
+  display: flex;
+  gap: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.canvas-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #060e16;
+  border: 1px solid var(--border-slate);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.controls-bar {
+  justify-content: center;
+  gap: 24px;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+kbd {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #173047;
+  border: 1px solid #2e5273;
+  color: var(--text-main);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+}
