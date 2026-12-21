@@ -2,10 +2,10 @@
   "use strict";
 
   const GAME_META = {
-    title: "Fjord Autoclave",
+    title: "G1491 – Fjord Autoclave",
     id: "G1491",
-    logicalWidth: 960,
-    logicalHeight: 540,
+    logicalWidth: 1280,
+    logicalHeight: 720,
     totalCores: 5,
   };
 
@@ -30,7 +30,7 @@
     cores: [],
     hazards: [],
     particles: [],
-    autoclave: { x: 860, y: 270, radius: 34 },
+    autoclave: { x: 1145, y: 360, radius: 42 },
     snowflakes: [],
   };
 
@@ -54,11 +54,11 @@
 
   function createCores() {
     const positions = [
-      { x: 240, y: 120 },
-      { x: 390, y: 410 },
-      { x: 520, y: 165 },
-      { x: 660, y: 390 },
-      { x: 740, y: 130 },
+      { x: 320, y: 160 },
+      { x: 520, y: 545 },
+      { x: 695, y: 220 },
+      { x: 880, y: 520 },
+      { x: 985, y: 175 },
     ];
     return positions.map((pos, idx) => ({
       id: idx + 1,
@@ -72,10 +72,10 @@
 
   function createHazards() {
     return [
-      { x: 290, y: 270, vx: 0, vy: 130, radius: 18, minY: 75, maxY: 465 },
-      { x: 455, y: 180, vx: 0, vy: -155, radius: 20, minY: 75, maxY: 465 },
-      { x: 605, y: 340, vx: 0, vy: 170, radius: 18, minY: 75, maxY: 465 },
-      { x: 760, y: 270, vx: 110, vy: 0, radius: 16, minX: 670, maxX: 810 },
+      { x: 385, y: 360, vx: 0, vy: 160, radius: 22, minY: 100, maxY: 620 },
+      { x: 605, y: 240, vx: 0, vy: -195, radius: 24, minY: 100, maxY: 620 },
+      { x: 805, y: 450, vx: 0, vy: 210, radius: 22, minY: 100, maxY: 620 },
+      { x: 1015, y: 360, vx: 140, vy: 0, radius: 20, minX: 895, maxX: 1080 },
     ];
   }
 
@@ -433,8 +433,8 @@
     // Distant snow-covered fjord mountains
     drawMountainRange(
       [
-        [0, 210], [95, 115], [195, 175], [310, 92], [430, 168],
-        [545, 102], [665, 162], [790, 88], [900, 155], [960, 130],
+        [0, 280], [125, 155], [260, 235], [415, 122], [575, 224],
+        [725, 136], [885, 215], [1050, 118], [1200, 205], [1280, 175],
       ],
       "#1e3a5f",
       "#e0f2fe",
@@ -444,8 +444,8 @@
     // Mid-ground fjord cliffs
     drawMountainRange(
       [
-        [0, 255], [70, 180], [165, 230], [270, 158], [380, 225],
-        [490, 165], [610, 232], [730, 152], [850, 215], [960, 185],
+        [0, 340], [95, 240], [220, 305], [360, 210], [505, 300],
+        [655, 220], [815, 310], [975, 202], [1135, 285], [1280, 245],
       ],
       "#16324f",
       "#bae6fd",
@@ -453,47 +453,47 @@
     );
 
     // Narrow icy water channels
-    const waterGrad = ctx.createLinearGradient(0, 80, 0, h);
+    const waterGrad = ctx.createLinearGradient(0, 110, 0, h);
     waterGrad.addColorStop(0, "#0c4a6e");
     waterGrad.addColorStop(0.5, "#075985");
     waterGrad.addColorStop(1, "#082f49");
     ctx.fillStyle = waterGrad;
-    ctx.fillRect(0, 86, w, h - 86);
+    ctx.fillRect(0, 115, w, h - 115);
 
     // Animated water shimmer lines
     ctx.strokeStyle = "rgba(186, 230, 253, 0.16)";
     ctx.lineWidth = 1.5;
-    for (let i = 0; i < 14; i++) {
-      const ry = 105 + i * 30;
-      const rx = ((i * 137 + state.elapsed * 22) % (w + 120)) - 60;
+    for (let i = 0; i < 18; i++) {
+      const ry = 140 + i * 32;
+      const rx = ((i * 157 + state.elapsed * 26) % (w + 140)) - 70;
       ctx.beginPath();
       ctx.moveTo(rx, ry);
-      ctx.lineTo(rx + 46, ry);
+      ctx.lineTo(rx + 58, ry);
       ctx.stroke();
     }
 
     // Frozen shore / ice shelves (left & right)
-    const iceShelfGrad = ctx.createLinearGradient(0, 60, 0, h);
+    const iceShelfGrad = ctx.createLinearGradient(0, 88, 0, h);
     iceShelfGrad.addColorStop(0, "#f0f9ff");
     iceShelfGrad.addColorStop(1, "#bae6fd");
     ctx.fillStyle = iceShelfGrad;
     ctx.beginPath();
-    ctx.roundRect(18, 66, 150, h - 94, 12);
-    ctx.roundRect(790, 66, 152, h - 94, 12);
+    ctx.roundRect(18, 88, 195, h - 124, 14);
+    ctx.roundRect(1055, 88, 207, h - 124, 14);
     ctx.fill();
 
     // Floating glacier platforms across the narrow channels
-    drawGlacierPlatform(190, 88, 120, 86, 0.2);
-    drawGlacierPlatform(215, 225, 115, 92, 1.4);
-    drawGlacierPlatform(340, 360, 125, 95, 2.1);
-    drawGlacierPlatform(455, 115, 125, 92, 0.8);
-    drawGlacierPlatform(545, 255, 120, 95, 2.9);
-    drawGlacierPlatform(615, 345, 115, 92, 1.7);
-    drawGlacierPlatform(675, 90, 110, 88, 3.4);
+    drawGlacierPlatform(255, 118, 155, 112, 0.2);
+    drawGlacierPlatform(285, 300, 150, 120, 1.4);
+    drawGlacierPlatform(455, 480, 165, 125, 2.1);
+    drawGlacierPlatform(605, 155, 165, 120, 0.8);
+    drawGlacierPlatform(725, 340, 160, 125, 2.9);
+    drawGlacierPlatform(820, 460, 155, 120, 1.7);
+    drawGlacierPlatform(900, 120, 145, 115, 3.4);
 
     // Secondary industrial autoclave relay stations
-    drawIndustrialStation(92, 126, "RELAY A-1");
-    drawIndustrialStation(92, 414, "RELAY B-2");
+    drawIndustrialStation(115, 168, "RELAY A-1");
+    drawIndustrialStation(115, 552, "RELAY B-2");
 
     // Subtle atmospheric mist over the fjord
     const mist = ctx.createLinearGradient(0, h - 90, 0, h);
