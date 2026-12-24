@@ -403,6 +403,15 @@
     ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
     ctx.lineWidth = 1.5;
     ctx.stroke();
+
+    // Subtle ice fracture lines
+    ctx.strokeStyle = "rgba(14, 116, 144, 0.25)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x + 14, py + 12);
+    ctx.lineTo(x + w * 0.42, py + h * 0.38);
+    ctx.lineTo(x + w * 0.35, py + h * 0.65);
+    ctx.stroke();
   }
 
   function drawIndustrialStation(x, y, label) {
