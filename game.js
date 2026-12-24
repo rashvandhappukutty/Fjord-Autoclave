@@ -290,6 +290,11 @@
     p.x += p.vx * dt;
     p.y += p.vy * dt;
 
+    // Subtle Arctic current drift in the central fjord channel
+    if (p.x > 240 && p.x < 1030 && p.dashTimer <= 0) {
+      p.y += Math.sin(state.elapsed * 1.6) * 26 * dt;
+    }
+
     const pad = 36;
     p.x = Math.max(pad, Math.min(GAME_META.logicalWidth - pad, p.x));
     p.y = Math.max(pad, Math.min(GAME_META.logicalHeight - pad, p.y));
