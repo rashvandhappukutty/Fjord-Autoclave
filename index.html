@@ -23,6 +23,33 @@
 
     <div class="canvas-stage" id="canvas-stage">
       <canvas id="game-canvas" aria-label="Fjord Autoclave 2D Adventure Canvas"></canvas>
+
+      <div id="menu-overlay" class="ui-overlay" role="dialog" aria-modal="true" aria-label="Main Menu">
+        <div class="ui-card">
+          <div class="ui-badge">GAME ID: G1491</div>
+          <h1>FJORD AUTOCLAVE</h1>
+          <p class="ui-subtitle">Navigate the frozen fjord, recover Thermal Cores, and stabilize the Autoclave.</p>
+          <div class="ui-actions">
+            <button id="btn-start" class="btn btn-primary" type="button">Start Expedition</button>
+            <button id="btn-instructions" class="btn btn-secondary" type="button">Instructions</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="instructions-overlay" class="ui-overlay hidden" role="dialog" aria-modal="true" aria-label="Instructions">
+        <div class="ui-card">
+          <h2>EXPEDITION BRIEFING</h2>
+          <ul class="instructions-list">
+            <li><strong>Move:</strong> <kbd>WASD</kbd> or <kbd>Arrow Keys</kbd> (or drag/touch pad on mobile)</li>
+            <li><strong>Thermal Dash:</strong> <kbd>Space</kbd> to surge across hazards</li>
+            <li><strong>Pause / Resume:</strong> <kbd>P</kbd> or <kbd>Esc</kbd></li>
+            <li><strong>Objective:</strong> Collect all Thermal Cores and reach the Autoclave Chamber.</li>
+          </ul>
+          <div class="ui-actions">
+            <button id="btn-back-menu" class="btn btn-primary" type="button">Back to Menu</button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <footer class="controls-bar">

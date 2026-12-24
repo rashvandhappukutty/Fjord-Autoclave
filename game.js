@@ -17,6 +17,12 @@
   const hudIntegrity = document.getElementById("hud-integrity");
   const hudState = document.getElementById("hud-state");
 
+  const menuOverlay = document.getElementById("menu-overlay");
+  const instructionsOverlay = document.getElementById("instructions-overlay");
+  const btnStart = document.getElementById("btn-start");
+  const btnInstructions = document.getElementById("btn-instructions");
+  const btnBackMenu = document.getElementById("btn-back-menu");
+
   const keys = new Set();
 
   const state = {
@@ -142,10 +148,17 @@
     }
   }
 
+  function syncOverlays() {
+    if (!menuOverlay || !instructionsOverlay) return;
+    menuOverlay.classList.toggle("hidden", state.mode !== "title");
+    instructionsOverlay.classList.toggle("hidden", state.mode !== "instructions");
+  }
+
   function startOrRestart() {
     resetWorld();
     state.mode = "playing";
     syncHud();
+    syncOverlays();
   }
 
   function bindEvents() {
@@ -183,10 +196,28 @@
     });
 
     canvas.addEventListener("click", () => {
-      if (state.mode !== "playing") {
+      if (state.mode === "won" || state.mode === "lost") {
         startOrRestart();
       }
     });
+
+    if (btnStart) {
+      btnStart.addEventListener("click", startOrRestart);
+    }
+    if (btnInstructions) {
+      btnInstructions.addEventListener("click", () => {
+        state.mode = "instructions";
+        syncHud();
+        syncOverlays();
+      });
+    }
+    if (btnBackMenu) {
+      btnBackMenu.addEventListener("click", () => {
+        state.mode = "title";
+        syncHud();
+        syncOverlays();
+      });
+    }
   }
 
   function updatePlayer(dt) {
