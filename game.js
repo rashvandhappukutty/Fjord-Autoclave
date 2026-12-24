@@ -603,13 +603,35 @@
     const p = state.player;
     if (p.invulnTimer > 0 && Math.floor(p.invulnTimer * 16) % 2 === 0) return;
 
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    const angle = Math.atan2(p.facingY, p.facingX);
+    ctx.rotate(angle);
+
+    // Dash aura
+    if (p.dashTimer > 0) {
+      ctx.beginPath();
+      ctx.arc(0, 0, p.radius + 7, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(125, 211, 252, 0.3)";
+      ctx.fill();
+    }
+
+    // Suit chassis
     ctx.beginPath();
-    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-    ctx.fillStyle = p.dashTimer > 0 ? "#7dd3fc" : "#38bdf8";
+    ctx.arc(0, 0, p.radius, 0, Math.PI * 2);
+    ctx.fillStyle = p.dashTimer > 0 ? "#7dd3fc" : "#0284c7";
     ctx.fill();
     ctx.lineWidth = 2.5;
     ctx.strokeStyle = "#f0f9ff";
     ctx.stroke();
+
+    // Directional visor
+    ctx.beginPath();
+    ctx.arc(4, 0, 6, -Math.PI * 0.45, Math.PI * 0.45);
+    ctx.fillStyle = "#fde68a";
+    ctx.fill();
+
+    ctx.restore();
   }
 
   function drawParticles() {
