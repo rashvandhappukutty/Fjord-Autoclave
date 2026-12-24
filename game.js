@@ -64,14 +64,23 @@
     };
   }
 
-  function createCores() {
-    const positions = [
-      { x: 320, y: 160 },
-      { x: 520, y: 545 },
-      { x: 695, y: 220 },
-      { x: 880, y: 520 },
-      { x: 985, y: 175 },
-    ];
+  function createCores(level = 1) {
+    const positions =
+      level === 1
+        ? [
+            { x: 320, y: 160 },
+            { x: 520, y: 545 },
+            { x: 695, y: 220 },
+            { x: 880, y: 520 },
+            { x: 985, y: 175 },
+          ]
+        : [
+            { x: 300, y: 560 },
+            { x: 470, y: 150 },
+            { x: 650, y: 575 },
+            { x: 830, y: 160 },
+            { x: 1005, y: 540 },
+          ];
     return positions.map((pos, idx) => ({
       id: idx + 1,
       x: pos.x,
@@ -82,12 +91,21 @@
     }));
   }
 
-  function createHazards() {
+  function createHazards(level = 1) {
+    if (level === 1) {
+      return [
+        { x: 385, y: 360, vx: 0, vy: 160, radius: 22, minY: 100, maxY: 620 },
+        { x: 605, y: 240, vx: 0, vy: -195, radius: 24, minY: 100, maxY: 620 },
+        { x: 805, y: 450, vx: 0, vy: 210, radius: 22, minY: 100, maxY: 620 },
+        { x: 1015, y: 360, vx: 140, vy: 0, radius: 20, minX: 895, maxX: 1080 },
+      ];
+    }
     return [
-      { x: 385, y: 360, vx: 0, vy: 160, radius: 22, minY: 100, maxY: 620 },
-      { x: 605, y: 240, vx: 0, vy: -195, radius: 24, minY: 100, maxY: 620 },
-      { x: 805, y: 450, vx: 0, vy: 210, radius: 22, minY: 100, maxY: 620 },
-      { x: 1015, y: 360, vx: 140, vy: 0, radius: 20, minX: 895, maxX: 1080 },
+      { x: 360, y: 200, vx: 0, vy: 230, radius: 22, minY: 95, maxY: 625 },
+      { x: 545, y: 500, vx: 0, vy: -250, radius: 24, minY: 95, maxY: 625 },
+      { x: 730, y: 220, vx: 0, vy: 265, radius: 24, minY: 95, maxY: 625 },
+      { x: 915, y: 480, vx: 0, vy: -250, radius: 22, minY: 95, maxY: 625 },
+      { x: 1020, y: 360, vx: 185, vy: 0, radius: 20, minX: 880, maxX: 1085 },
     ];
   }
 
@@ -106,10 +124,12 @@
     return flakes;
   }
 
-  function resetWorld() {
+  function resetWorld(level = 1) {
+    state.level = level;
+    if (level === 1) state.score = 0;
     state.player = createPlayer();
-    state.cores = createCores();
-    state.hazards = createHazards();
+    state.cores = createCores(level);
+    state.hazards = createHazards(level);
     state.particles = [];
     state.popups = [];
     state.snowflakes = createSnowflakes();
