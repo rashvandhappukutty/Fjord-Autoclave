@@ -350,7 +350,12 @@
       const ac = state.autoclave;
       const dist = Math.hypot(p.x - ac.x, p.y - ac.y);
       if (dist < p.radius + ac.radius) {
-        state.mode = "won";
+        state.score += Math.round(p.integrity * 2);
+        if (state.level === 1) {
+          state.mode = "levelComplete";
+        } else {
+          state.mode = "won";
+        }
         spawnParticles(ac.x, ac.y, "#38bdf8", 28);
         syncHud();
       }
