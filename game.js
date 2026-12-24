@@ -13,6 +13,8 @@
   const stage = document.getElementById("canvas-stage");
   const ctx = canvas.getContext("2d");
 
+  const hudLevel = document.getElementById("hud-level");
+  const hudScore = document.getElementById("hud-score");
   const hudCores = document.getElementById("hud-cores");
   const hudIntegrity = document.getElementById("hud-integrity");
   const hudState = document.getElementById("hud-state");
@@ -27,7 +29,9 @@
   const pointer = { active: false, x: 0, y: 0 };
 
   const state = {
-    mode: "title", // "title" | "playing" | "won" | "lost"
+    mode: "title", // "title" | "instructions" | "playing" | "paused" | "levelComplete" | "won" | "lost"
+    level: 1,
+    score: 0,
     lastTime: 0,
     elapsed: 0,
     scale: 1,
@@ -115,6 +119,8 @@
 
   function syncHud() {
     const p = state.player;
+    if (hudLevel) hudLevel.textContent = `Level: ${state.level}/2`;
+    if (hudScore) hudScore.textContent = `Score: ${state.score}`;
     hudCores.textContent = `Cores: ${p.coresCollected}/${GAME_META.totalCores}`;
     hudIntegrity.textContent = `Integrity: ${Math.max(0, Math.round(p.integrity))}%`;
     hudState.textContent = state.mode.toUpperCase();
@@ -299,6 +305,7 @@
         if (dist < p.radius + core.radius + 4) {
           core.collected = true;
           p.coresCollected += 1;
+          state.score += 100 * state.level;
           spawnParticles(core.x, core.y, "#f59e0b", 16);
           state.popups.push({ x: core.x, y: core.y - 10, text: "+1 CORE", life: 0.9, color: "#fde68a" });
           syncHud();
