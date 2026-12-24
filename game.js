@@ -24,6 +24,7 @@
   const btnBackMenu = document.getElementById("btn-back-menu");
 
   const keys = new Set();
+  const pointer = { active: false, x: 0, y: 0 };
 
   const state = {
     mode: "title", // "title" | "playing" | "won" | "lost"
@@ -195,10 +196,29 @@
       keys.delete(e.code);
     });
 
-    canvas.addEventListener("click", () => {
+    canvas.addEventListener("pointerdown", (e) => {
       if (state.mode === "won" || state.mode === "lost") {
         startOrRestart();
+        return;
       }
+      if (state.mode !== "playing") return;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = canvas.width / rect.width;
+      pointer.active = true;
+      pointer.x = (e.clientX * dpr - rect.left * dpr - state.offsetX) / state.scale;
+      pointer.y = (e.clientY * dpr - rect.top * dpr - state.offsetY) / state.scale;
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!pointer.active || state.mode !== "playing") return;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = canvas.width / rect.width;
+      pointer.x = (e.clientX * dpr - rect.left * dpr - state.offsetX) / state.scale;
+      pointer.y = (e.clientY * dpr - rect.top * dpr - state.offsetY) / state.scale;
+    });
+
+    window.addEventListener("pointerup", () => {
+      pointer.active = false;
     });
 
     if (btnStart) {
@@ -229,6 +249,15 @@
     if (keys.has("KeyS") || keys.has("ArrowDown")) dy += 1;
     if (keys.has("KeyA") || keys.has("ArrowLeft")) dx -= 1;
     if (keys.has("KeyD") || keys.has("ArrowRight")) dx += 1;
+
+    if (dx === 0 && dy === 0 && pointer.active) {
+      const pdx = pointer.x - p.x;
+      const pdy = pointer.y - p.y;
+      if (Math.hypot(pdx, pdy) > 8) {
+        dx = pdx;
+        dy = pdy;
+      }
+    }
 
     if (dx !== 0 || dy !== 0) {
       const len = Math.hypot(dx, dy);
