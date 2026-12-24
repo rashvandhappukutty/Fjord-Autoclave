@@ -597,6 +597,15 @@
     const unlocked = state.player.coresCollected >= GAME_META.totalCores;
 
     ctx.save();
+    if (unlocked) {
+      const pulseR = ac.radius + 8 + Math.sin(state.elapsed * 5) * 5;
+      ctx.beginPath();
+      ctx.arc(ac.x, ac.y, pulseR, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
     ctx.beginPath();
     ctx.arc(ac.x, ac.y, ac.radius, 0, Math.PI * 2);
     ctx.fillStyle = unlocked ? "rgba(56, 189, 248, 0.22)" : "rgba(100, 116, 139, 0.18)";
