@@ -284,7 +284,7 @@
     p.x += p.vx * dt;
     p.y += p.vy * dt;
 
-    const pad = 32;
+    const pad = 36;
     p.x = Math.max(pad, Math.min(GAME_META.logicalWidth - pad, p.x));
     p.y = Math.max(pad, Math.min(GAME_META.logicalHeight - pad, p.y));
   }
@@ -324,7 +324,12 @@
         if (dist < p.radius + h.radius) {
           p.integrity -= 25;
           p.invulnTimer = 0.9;
+          const kx = dist > 0 ? (p.x - h.x) / dist : -1;
+          const ky = dist > 0 ? (p.y - h.y) / dist : 0;
+          p.x += kx * 26;
+          p.y += ky * 26;
           spawnParticles(p.x, p.y, "#ef4444", 18);
+          state.popups.push({ x: p.x, y: p.y - 12, text: "-25% SUIT", life: 0.9, color: "#fca5a5" });
           syncHud();
           if (p.integrity <= 0) {
             state.mode = "lost";
