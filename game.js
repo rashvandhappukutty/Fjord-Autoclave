@@ -654,9 +654,16 @@
 
   function drawHazards() {
     for (const h of state.hazards) {
+      const warnR = h.radius + 5 + Math.sin(state.elapsed * 6) * 2;
+      ctx.beginPath();
+      ctx.arc(h.x, h.y, warnR, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(239, 68, 68, 0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
       ctx.beginPath();
       ctx.arc(h.x, h.y, h.radius, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(239, 68, 68, 0.25)";
+      ctx.fillStyle = "rgba(239, 68, 68, 0.28)";
       ctx.fill();
       ctx.lineWidth = 2.5;
       ctx.strokeStyle = "#ef4444";
