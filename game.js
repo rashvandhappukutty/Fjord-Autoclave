@@ -205,7 +205,20 @@
         return;
       }
 
-      if (state.mode !== "playing" && (code === "Enter" || code === "Space")) {
+      if ((code === "KeyP" || code === "Escape") && (state.mode === "playing" || state.mode === "paused")) {
+        state.mode = state.mode === "playing" ? "paused" : "playing";
+        syncHud();
+        return;
+      }
+
+      if (state.mode === "levelComplete" && (code === "Enter" || code === "Space")) {
+        resetWorld(2);
+        state.mode = "playing";
+        syncHud();
+        return;
+      }
+
+      if ((state.mode === "won" || state.mode === "lost") && (code === "Enter" || code === "Space")) {
         startOrRestart();
         return;
       }
@@ -225,6 +238,12 @@
     });
 
     canvas.addEventListener("pointerdown", (e) => {
+      if (state.mode === "levelComplete") {
+        resetWorld(2);
+        state.mode = "playing";
+        syncHud();
+        return;
+      }
       if (state.mode === "won" || state.mode === "lost") {
         startOrRestart();
         return;
@@ -767,36 +786,44 @@
   }
 
   function drawOverlay() {
-    if (state.mode === "playing") return;
+    if (state.mode === "playing" || state.mode === "title" || state.mode === "instructions") return;
 
     const w = GAME_META.logicalWidth;
     const h = GAME_META.logicalHeight;
 
-    ctx.fillStyle = "rgba(7, 17, 26, 0.72)";
+    ctx.fillStyle = "rgba(7, 17, 26, 0.76)";
     ctx.fillRect(0, 0, w, h);
 
     ctx.textAlign = "center";
     ctx.fillStyle = "#e2eef7";
-    ctx.font = "700 34px system-ui, sans-serif";
+    ctx.font = "700 36px system-ui, sans-serif";
 
-    let heading = "FJORD AUTOCLAVE";
-    let sub = "Collect all 5 Thermal Cores and reach the Autoclave.";
-    if (state.mode === "won") {
+    let heading = "EXPEDITION PAUSED";
+    let sub = "Press P or ESC to resume.";
+    let prompt = "Press R to Restart";
+
+    if (state.mode === "levelComplete") {
+      heading = "LEVEL 1 COMPLETE";
+      sub = `Outer Fjord crossed! Current Score: ${state.score}`;
+      prompt = "Press SPACE, ENTER, or Click for Level 2";
+    } else if (state.mode === "won") {
       heading = "AUTOCLAVE STABILIZED";
-      sub = "All thermal cores delivered. Facility pressure nominal.";
+      sub = `All thermal cores delivered! Final Score: ${state.score}`;
+      prompt = "Press SPACE, ENTER, or Click to Play Again";
     } else if (state.mode === "lost") {
       heading = "SUIT INTEGRITY LOST";
-      sub = "Thermal vents breached your suit.";
+      sub = `Thermal vents breached your suit. Final Score: ${state.score}`;
+      prompt = "Press SPACE, ENTER, or Click to Retry";
     }
 
-    ctx.fillText(heading, w / 2, h / 2 - 22);
+    ctx.fillText(heading, w / 2, h / 2 - 26);
     ctx.fillStyle = "#8aa4ba";
-    ctx.font = "400 16px system-ui, sans-serif";
+    ctx.font = "400 18px system-ui, sans-serif";
     ctx.fillText(sub, w / 2, h / 2 + 12);
 
     ctx.fillStyle = "#38bdf8";
-    ctx.font = "600 15px system-ui, sans-serif";
-    ctx.fillText("Press SPACE, ENTER, or Click to Start", w / 2, h / 2 + 52);
+    ctx.font = "600 16px system-ui, sans-serif";
+    ctx.fillText(prompt, w / 2, h / 2 + 54);
   }
 
   function render() {
