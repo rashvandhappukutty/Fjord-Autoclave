@@ -37,6 +37,7 @@
     cores: [],
     hazards: [],
     particles: [],
+    popups: [],
     autoclave: { x: 1145, y: 360, radius: 42 },
     snowflakes: [],
   };
@@ -106,6 +107,7 @@
     state.cores = createCores();
     state.hazards = createHazards();
     state.particles = [];
+    state.popups = [];
     state.snowflakes = createSnowflakes();
     state.elapsed = 0;
     syncHud();
@@ -298,6 +300,7 @@
           core.collected = true;
           p.coresCollected += 1;
           spawnParticles(core.x, core.y, "#f59e0b", 16);
+          state.popups.push({ x: core.x, y: core.y - 10, text: "+1 CORE", life: 0.9, color: "#fde68a" });
           syncHud();
         }
       }
@@ -351,6 +354,13 @@
       if (pt.life <= 0) {
         state.particles.splice(i, 1);
       }
+    }
+
+    for (let i = state.popups.length - 1; i >= 0; i--) {
+      const pop = state.popups[i];
+      pop.y -= 28 * dt;
+      pop.life -= dt;
+      if (pop.life <= 0) state.popups.splice(i, 1);
     }
 
     for (const s of state.snowflakes) {
@@ -664,6 +674,13 @@
   }
 
   function drawParticles() {
+    for (let i = state.popups.length - 1; i >= 0; i--) {
+      const pop = state.popups[i];
+      pop.y -= 28 * dt;
+      pop.life -= dt;
+      if (pop.life <= 0) state.popups.splice(i, 1);
+    }
+
     for (const s of state.snowflakes) {
       ctx.globalAlpha = s.alpha;
       ctx.fillStyle = "#f0f9ff";
@@ -678,6 +695,15 @@
       ctx.beginPath();
       ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
       ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.font = "700 13px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    for (const pop of state.popups) {
+      ctx.globalAlpha = Math.max(0, pop.life);
+      ctx.fillStyle = pop.color;
+      ctx.fillText(pop.text, pop.x, pop.y);
     }
     ctx.globalAlpha = 1;
   }
